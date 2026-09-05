@@ -12,6 +12,43 @@ engines:
 
 The repository deliberately contains neither data nor credentials.
 
+## What this project contributes
+
+This is a production systems layer around existing IndicTrans2/Krutrim and
+CTranslate2 components. It is not a new neural translation model. Its focus is
+the failure modes that matter when translating billions of structured records:
+exact source identity, lossless literal handling, bounded CPU/GPU pipelines,
+document-scoped quarantine, and safe restart after interruption.
+
+Setu-Translate remains an important upstream reference for structure-preserving
+Indic translation. This project is specialized for workloads where formulas,
+code, values, Markdown, and source whitespace must be auditable and where a
+checkpoint must be resumed without duplicating or silently skipping records.
+
+## Architecture
+
+```text
+source Parquet
+      |
+      v
+CPU parser ── immutable worklist + source identity ──> S3 staging
+                                                          |
+                                           +--------------+--------------+
+                                           v                             v
+                                      resident CT2 GPU             CPU committer
+                                      beam 1 / int8                 reassemble + audit
+                                           |                             |
+                                           +----------- S3 markers ------+
+                                                         |
+                                                         v
+                                               translated Parquet
+```
+
+The same protocol works with local files for tests and S3 for production. A
+successful checkpoint is identified by its source URI, object identity,
+language, and row range. A worker failure produces a recoverable failure marker;
+it does not invalidate unrelated checkpoints.
+
 ## Guarantees
 
 - Each checkpoint identity includes source URI, ETag, byte size, row range,
