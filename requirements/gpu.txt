@@ -1,0 +1,4 @@
+-r base.txt
+ctranslate2>=4.5
+torch>=2.4
+accelerate>=0.34

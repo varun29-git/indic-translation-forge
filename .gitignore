@@ -1,0 +1,30 @@
+# Credentials and local cloud tooling
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_*
+.aws/
+
+# Model weights, data, and runtime state
+models/
+model-cache/
+data/
+artifacts/
+work/
+scratch/
+*.parquet
+*.jsonl
+*.jsonl.gz
+
+# Python build and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/

@@ -1,0 +1,19 @@
+{
+  "run_id": "replace-with-immutable-run-id",
+  "source_bucket": "replace-with-source-bucket",
+  "stage_s3_uri": "s3://replace-with-bucket/staging/cosmopedia/",
+  "destination_s3_uri": "s3://replace-with-bucket/translations/cosmopedia/",
+  "language": "hin_Deva",
+  "model": {
+    "id": "ai4bharat/indictrans2-en-indic-dist-200M",
+    "revision": "pin-a-commit-or-release-revision",
+    "compute_type": "int8_float16",
+    "beam_size": 1,
+    "max_batch_tokens": 20480
+  },
+  "checkpointing": {
+    "rows_per_checkpoint": 25000,
+    "max_ahead": 4,
+    "commit_slots": 2
+  }
+}
