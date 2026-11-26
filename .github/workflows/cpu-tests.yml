@@ -1,0 +1,30 @@
+name: CPU integrity tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements/base.txt
+      - run: python -m pip install -r requirements/base.txt
+      - run: python -m py_compile scripts/*.py
+      - run: python scripts/check_no_secrets.py --tracked
+      - run: python scripts/test_literal_protection.py
+      - run: python scripts/test_fact_seeking_streaming_protocol.py
+      - run: python scripts/test_fact_seeking_structured_pipeline.py
+      - run: python scripts/test_cosmopedia_decoupled_protocol.py
+      - run: python scripts/test_cosmopedia_document_quarantine.py
+      - run: python scripts/test_indic_quality_audit.py
+      - run: git diff --check

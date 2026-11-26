@@ -1,4 +1,4 @@
-# Indic translation pipeline
+# Indic Translation Forge
 
 Reusable, resumable translation infrastructure for English-to-Indic corpus
 translation. It keeps source structure immutable, translates only prose, and
@@ -11,6 +11,13 @@ engines:
   reconstruction/audit communicate through immutable S3 checkpoint markers.
 
 The repository deliberately contains neither data nor credentials.
+
+## Development timeline
+
+| Date | Milestone |
+| --- | --- |
+| 5 September 2026 | Reusable translation engines, credential controls, operator documentation, and the source-integrity protocol published publicly. |
+| **27 November 2026** | **Apache-2.0 license, complete CPU test dependencies, and continuous integrity checks added for the open-source release.** |
 
 ## What this project contributes
 
@@ -62,7 +69,27 @@ it does not invalidate unrelated checkpoints.
 - A document-level audit quarantines bad documents without terminating other
   checkpoints. Quarantine is an output category, not source fallback.
 
-## Install
+## CPU verification
+
+The integrity suite needs no model, GPU, credentials, or source corpus:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements/base.txt
+python -m py_compile scripts/*.py
+python scripts/check_no_secrets.py --tracked
+python scripts/test_literal_protection.py
+python scripts/test_fact_seeking_streaming_protocol.py
+python scripts/test_fact_seeking_structured_pipeline.py
+python scripts/test_cosmopedia_decoupled_protocol.py
+python scripts/test_cosmopedia_document_quarantine.py
+python scripts/test_indic_quality_audit.py
+```
+
+These checks also run in [CPU CI](.github/workflows/cpu-tests.yml) on every push and pull request.
+
+## Production install
 
 ```bash
 python3 -m venv .venv
@@ -611,7 +638,4 @@ At completion:
 
 ## License and upstream acknowledgements
 
-This repository is an orchestration and integrity layer. Check the licenses
-and model terms of CTranslate2, IndicTrans2, converted model artifacts,
-sentence segmenter, tokenizer, and optional entity tools before redistribution.
-Keep upstream notices with deployed artifacts.
+Original orchestration, integrity, and documentation code is available under [Apache-2.0](LICENSE). This repository is an orchestration and integrity layer. Check the licenses and model terms of CTranslate2, IndicTrans2, converted model artifacts, sentence segmenter, tokenizer, and optional entity tools before redistribution. Those upstream projects and artifacts retain their own terms; this license does not relicense them. Keep upstream notices with deployed artifacts.
